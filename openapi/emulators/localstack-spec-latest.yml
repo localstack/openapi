@@ -2096,6 +2096,79 @@ paths:
             text/html:
               schema:
                 type: string
+  /_localstack/iac/{tool}/resource-types:
+    get:
+      tags:
+      - pro
+      description: Support level of every catalogued IaC resource type for the running
+        emulator and the active license. A resource type that is not listed is unsupported.
+      operationId: GetIacResourceTypes
+      parameters:
+      - description: IaC tool, either `cloudformation` or `terraform`.
+        in: path
+        name: tool
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Support levels of the tool's catalogued resource types
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - tool
+                - resource_types
+                properties:
+                  tool:
+                    type: string
+                    enum:
+                    - cloudformation
+                    - terraform
+                  resource_types:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - type
+                      - kind
+                      - status
+                      properties:
+                        type:
+                          type: string
+                          description: IaC resource type name, e.g. `AWS::SQS::Queue`
+                            or `aws_sqs_queue`
+                        kind:
+                          type: string
+                          enum:
+                          - resource
+                          - data_source
+                        status:
+                          type: string
+                          enum:
+                          - supported
+                          - deploy_support
+                          - no_license
+        '404':
+          description: Unsupported IaC tool
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - error
+                - supported_tools
+                properties:
+                  error:
+                    type: string
+                  supported_tools:
+                    type: array
+                    items:
+                      type: string
   /_localstack/pods:
     get:
       description: List cloud pods
