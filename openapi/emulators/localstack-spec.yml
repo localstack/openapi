@@ -8,7 +8,7 @@ info:
     checks, plugins, initialisation hooks, service introspection, and more.
   termsOfService: https://www.localstack.cloud/legal/tos
   title: LocalStack REST API
-  version: 2026.11.0
+  version: 2026.12.0
 externalDocs:
   description: LocalStack Documentation
   url: https://docs.localstack.cloud
@@ -516,9 +516,6 @@ components:
           items:
             type: string
           description: Supported protocols of the remote.
-        token:
-          type: object
-          description: The token for this remote.
         url:
           type: string
           description: URL of the remote server.
@@ -2274,7 +2271,8 @@ paths:
         '200':
           description: Remote created successfully.
         '400':
-          description: Unsupported Cloud Pod remote.
+          description: Unsupported Cloud Pod remote, or the remote name is reserved
+            (`default`).
     delete:
       summary: Delete a remote
       description: Deletes a remote with the specified name.
@@ -2292,6 +2290,8 @@ paths:
       responses:
         '200':
           description: Remote deleted successfully.
+        '400':
+          description: The remote name is reserved (`default`) and cannot be deleted.
   /_localstack/pods/state:
     get:
       description: Exports the current state of the LocalStack container into a zip
@@ -2339,19 +2339,6 @@ paths:
               description: The size of the pod file in bytes.
               schema:
                 type: integer
-  /_localstack/pods/state/metamodel:
-    get:
-      description: Extract a metamodel representing the state of the current LocalStack
-        session
-      responses:
-        '200':
-          content:
-            application/json: {}
-          description: Metamodel representing the state of the current LocalStack
-            session
-      tags:
-      - pro
-      - pods
   /_localstack/pods/{name}:
     delete:
       operationId: deletePod
